@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D Explainer Studio — Prototype</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a2d;--panel2:#18233a;--line:#293653;--text:#eef3ff;--muted:#9aabc9;--accent:#7c9cff;--good:#62d6ad}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#17264a 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,Arial}
+header{padding:22px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px}
+.brand{font-weight:800;letter-spacing:.2px;font-size:18px}.brand span{color:var(--accent)}.tag{font-size:12px;color:var(--good);border:1px solid #28634f;border-radius:99px;padding:5px 10px}
+main{max-width:1400px;margin:auto;padding:26px clamp(14px,3vw,36px) 60px}.intro h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:8px 0}.intro p{color:var(--muted);max-width:720px;margin:10px 0 24px}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:18px}.panel{background:linear-gradient(180deg,#141e33,#10182a);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}.panel h2{font-size:17px;margin:0 0 14px}.preview{position:relative;background:#080d19;border:1px solid #263552;border-radius:14px;overflow:hidden;aspect-ratio:16/9;min-height:250px}.preview canvas{display:block;width:100%;height:100%}.preview-label{position:absolute;left:12px;top:12px;background:#0b1220cc;border:1px solid #334461;border-radius:8px;padding:6px 9px;font-size:12px;color:#dce6ff}.preview-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+button,select,input,textarea{font:inherit}button{border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:#081126;font-weight:750;cursor:pointer}button.secondary{background:#24334f;color:#eaf0ff;border:1px solid #3a4c6d}button:disabled{opacity:.45;cursor:not-allowed}
+label{display:block;color:#c7d3ea;font-size:13px;margin:12px 0 6px}input,select,textarea{width:100%;background:#0b1324;border:1px solid #31415f;color:var(--text);border-radius:10px;padding:11px 12px;outline:none}textarea{resize:vertical;min-height:82px}input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+.styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}.style{border:1px solid #2c3c5b;background:#101a2d;border-radius:11px;padding:10px;text-align:left;color:var(--text);cursor:pointer;min-height:76px}.style strong{display:block;font-size:13px}.style small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.style.active{border-color:var(--accent);background:#1b2a4a;box-shadow:0 0 0 1px #7c9cff55}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hint{color:var(--muted);font-size:12px;margin-top:7px}.output{white-space:pre-wrap;max-height:230px;overflow:auto;background:#080f1d;border:1px solid #293956;border-radius:10px;padding:12px;color:#cbd8f5;font-size:12px}.status{color:var(--muted);font-size:12px;margin-top:9px;min-height:18px}.progress{height:6px;background:#26344d;border-radius:9px;overflow:hidden;margin-top:9px}.progress i{display:block;height:100%;width:0;background:var(--good);transition:width .2s}
+footer{color:#8192b2;font-size:12px;margin-top:20px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.styles{grid-template-columns:repeat(2,minmax(0,1fr))}.preview{min-height:210px}}
+</style>
+</head>
+<body>
+<header><div class="brand">✦ 3D Explainer <span>Studio</span></div><div class="tag">WORKING MVP · BROWSER + AI-READY</div></header>
+<main>
+<section class="intro"><h1>Turn any idea into a<br><span style="color:#91aaff">3D explainer video.</span></h1><p>Choose a visual direction, describe your topic, build a scene prompt, preview a live 3D animation and export a video. This first prototype includes a working Three.js scene and browser recording.</p></section>
+<div class="layout">
+<section class="panel">
+<h2>01 · Live 3D preview</h2>
+<div class="preview" id="preview"><div class="preview-label" id="previewLabel">ISOMETRIC STUDIO · LIVE</div></div>
+<div class="preview-actions"><button id="playBtn">Pause animation</button><button class="secondary" id="resetBtn">Reset scene</button></div>
+<h2 style="margin-top:22px">02 · Choose a visual style</h2>
+<div class="styles" id="styles"></div>
+</section>
+<section class="panel">
+<h2>03 · Build your video</h2>
+<label for="topic">What should the video explain?</label>
+<textarea id="topic" placeholder="Example: How does the human heart pump blood?">How does the human heart pump blood?</textarea>
+<div class="row">
+<div><label for="duration">Video duration</label><select id="duration"><option>15 seconds</option><option selected>30 seconds</option><option>45 seconds</option><option>60 seconds</option></select></div>
+<div><label for="format">Aspect ratio</label><select id="format"><option value="9:16">9:16 · Shorts/Reels</option><option value="16:9">16:9 · YouTube</option><option value="1:1">1:1 · Square</option></select></div>
+</div>
+<label for="story">Storyboard / key beats (optional)</label><textarea id="story" placeholder="1. Hook&#10;2. Show the main mechanism&#10;3. Explain the result"></textarea>
+<label for="voice">Voiceover script (optional)</label><textarea id="voice" placeholder="Paste narration here. The generated prompt will include timing guidance."></textarea>
+<div class="row">
+<div><label for="audio">Voiceover audio (optional)</label><input id="audio" type="file" accept="audio/*"></div>
+<div><label for="captions">SRT subtitles (optional)</label><input id="captions" type="file" accept=".srt,text/plain"></div>
+</div>
+<label for="notes">Extra visual direction</label><input id="notes" placeholder="e.g. clean medical labels, no gore, blue and coral palette">
+<div class="preview-actions"><button id="generateBtn">Generate AI scene prompt</button><button class="secondary" id="copyBtn">Copy prompt</button></div>
+<div class="hint">AI-assisted scene creation: this builds a detailed production prompt for Claude, ChatGPT or a connected AI model. A live AI API connection can be added when you choose a provider and supply an API key.</div>
+<div id="prompt" class="output" style="margin-top:12px">Your scene-generation prompt will appear here.</div>
+<h2 style="margin-top:20px">04 · Export video</h2>
+<div class="row">
+<div><label for="fps">Frame rate</label><select id="fps"><option>24</option><option selected>30</option><option>60</option></select></div>
+<div><label for="quality">Recording quality</label><select id="quality"><option value="2">High</option><option value="1.5" selected>Balanced</option><option value="1">Fast</option></select></div>
+</div>
+<div class="preview-actions"><button id="recordBtn">Render & download video</button></div>
+<div class="status" id="status">Ready. The current export path records the live scene; MP4 conversion is attempted when the browser supports the required encoder.</div>
+<div class="progress"><i id="bar"></i></div>
+<footer>Prototype note: browser recording support varies. This MVP exports WebM where native MP4 recording is unavailable. Reliable MP4 export requires the next-stage MP4 encoding/muxing module or a server render worker.</footer>
+</section>
+</div>
+<footer>Built as an original prototype. Three.js is loaded from a public CDN; an internet connection is required.</footer>
+</main>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const styles=[
+['Isometric Studio','Clean explainer classic'],['Low-Poly World','Faceted miniature world'],['Soft Clay','Handmade plasticine'],['Liquid Chrome','Mirror-metal studio'],['Painterly','Oil paint over 3D'],['Toy Bricks','Snap-together plastic'],['Frosted Glass','Translucent 3D icons'],['Inflatable','Glossy balloon shapes'],['Anime Cel-Shade','Toon shading & outlines'],['Floating Island','Tiny world on a tile'],['Particle Swarm','Points that become ideas'],['Felt & Wool','Needle-felted craft'],['Blueprint to Solid','Drawing becomes object'],['Synthwave Grid','Retro neon future'],['Underwater','Light rays & caustics'],['Paper Pop-Up','Pop-up book scenes'],['Exploded View','Parts float apart'],['Voxel World','Built from cubes'],['Halftone Comic','3D in comic print'],['Matte Studio','Soft product film'],['Hologram','Sci-fi display'],['Wooden Toys','Painted wood & pegs'],['Space & Orbits','Planets and paths'],['Microscopic','Inside the body'],['Candy Shop','Glossy sweets'],['Cross-Sections','Sliced textbook view'],['Y2K Aero','Glossy early-2000s'],['Board Game','Tokens, dice and cards'],['Ink & Watercolour','Illustrated 3D'],['Data Sculpture','Walkable data charts'],['Origami','Folded paper forms'],['Thermal Vision','Heat-camera view'],['Museum Display','Exhibits under glass'],['Dithered Retro','Lo-fi pixel 3D'],['3D Kinetic Type','Words built in 3D'],['Bioluminescent','Living light in dark'],['Chain Reaction','Rube Goldberg machine'],['Cardboard Prototype','DIY corrugated craft'],['Relief Map','Raised terrain & routes'],['Plaster Gallery','Dramatic white sculpture'],['Desk Flat-Lay','Top-down desk story'],['Black & Gold','Premium finance look']
+];
+let selected=0, running=true, scene,camera,renderer,group,clock;
+const host=document.getElementById('preview');
+const renderer3d=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});
+renderer3d.setPixelRatio(Math.min(devicePixelRatio,2));renderer3d.setSize(host.clientWidth,host.clientHeight);renderer3d.setClearColor(0x0b1425);renderer3d.outputColorSpace=THREE.SRGBColorSpace;host.appendChild(renderer3d.domElement);
+scene=new THREE.Scene();scene.fog=new THREE.Fog(0x0b1425,9,22);
+camera=new THREE.PerspectiveCamera(34,host.clientWidth/host.clientHeight,.1,100);camera.position.set(5,4.5,7);camera.lookAt(0,0,0);
+scene.add(new THREE.HemisphereLight(0xc8dcff,0x28334b,2));
+const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(4,7,5);scene.add(key);
+const fill=new THREE.PointLight(0x7199ff,18,15);fill.position.set(-4,2,2);scene.add(fill);
+group=new THREE.Group();scene.add(group);clock=new THREE.Clock();
+const mat=(c,rough=.55,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
+function buildScene(){
+ while(group.children.length) {const o=group.children.pop();o.geometry?.dispose();if(o.material&&!Array.isArray(o.material))o.material.dispose();}
+ const floor=new THREE.Mesh(new THREE.CylinderGeometry(3.3,3.3,.22,6),mat(selected===13?0x1b1745:0x253650));floor.position.y=-1.15;group.add(floor);
+ const colors=[0x7c9cff,0x69d8bd,0xffb86b,0xff7f9d,0xc6a6ff];
+ for(let i=0;i<7;i++){
+  const g=i%3===0?new THREE.IcosahedronGeometry(.55,selected===1?0:1):i%3===1?new THREE.BoxGeometry(.8,.8,.8):new THREE.SphereGeometry(.48,24,16);
+  const m=mat(colors[i%colors.length],selected===2?.9:.35,selected===3?.85:0);
+  const mesh=new THREE.Mesh(g,m);const a=i*Math.PI*2/7;mesh.position.set(Math.cos(a)*1.65,(i%2)*.45-.1,Math.sin(a)*1.65);mesh.rotation.set(i*.3,i*.5,i*.2);group.add(mesh);
+ }
+ const core=new THREE.Mesh(new THREE.TorusKnotGeometry(.62,.18,100,12),mat(selected===3?0xe4f0ff:0xffc879,.25,selected===3?.95:.15));core.position.y=.2;group.add(core);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(2.55,.025,8,100),new THREE.MeshBasicMaterial({color:selected===13?0xff4fd8:0x8ba9ff}));ring.rotation.x=Math.PI/2.6;ring.position.y=-.35;group.add(ring);
+ document.getElementById('previewLabel').textContent=styles[selected][0].toUpperCase()+' · LIVE 3D';
+}
+buildScene();
+function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime();if(running){group.rotation.y=t*.18;group.children.forEach((o,i)=>{if(i>1&&i<9){o.position.y=(i%2)*.45-.1+Math.sin(t*1.3+i)*.12;o.rotation.y+=.002;}});}renderer3d.render(scene,camera);}
+animate();
+new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;renderer3d.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}).observe(host);
+const styleHost=document.getElementById('styles');
+styles.forEach((s,i)=>{const b=document.createElement('button');b.className='style'+(i===0?' active':'');b.innerHTML='<strong>'+String(i+1).padStart(2,'0')+' · '+s[0]+'</strong><small>'+s[1]+'</small>';b.onclick=()=>{selected=i;document.querySelectorAll('.style').forEach(x=>x.classList.remove('active'));b.classList.add('active');buildScene();};styleHost.appendChild(b);});
+document.getElementById('playBtn').onclick=e=>{running=!running;e.target.textContent=running?'Pause animation':'Play animation';};
+document.getElementById('resetBtn').onclick=()=>{group.rotation.set(0,0,0);clock.start();};
+function makePrompt(){
+ const topic=document.getElementById('topic').value.trim()||'[YOUR TOPIC]';
+ const duration=document.getElementById('duration').value,format=document.getElementById('format').value;
+ return `Create a polished, self-contained Three.js 3D explainer animation about: ${topic}.
+
+VISUAL STYLE: ${styles[selected][0]} — ${styles[selected][1]}.
+DURATION: ${duration}. ASPECT RATIO: ${format}.
+STORYBOARD / KEY BEATS:
+${document.getElementById('story').value.trim()||'Create a strong visual hook, explain the central mechanism in clear sequential beats, then end with a memorable visual summary.'}
+VOICEOVER:
+${document.getElementById('voice').value.trim()||'No supplied script. Write concise narration only if requested; otherwise use visual storytelling and on-screen labels.'}
+EXTRA DIRECTION: ${document.getElementById('notes').value.trim()||'Clear visual hierarchy, purposeful camera movement, readable labels, smooth transitions.'}
+
+TECHNICAL REQUIREMENTS:
+- Build an actual animated 3D scene with Three.js, not a static illustration or a sequence of unrelated images.
+- Deliver a complete runnable artifact with all code included and no missing placeholders.
+- Use a deliberate camera path, animated objects, lighting, materials, transitions and synchronized scene changes.
+- Use a timeline with timed beats. Keep labels concise and readable.
+- Make the composition safe within the selected ${format} frame.
+- Include play/pause, restart, timeline/progress and a clear export control.
+- Provide a reliable MP4 export path with synchronized audio when audio is supplied. Do not label WebM as MP4.
+- Optimize geometry and effects so the animation remains smooth in a desktop browser.
+- If a requested visual is scientifically or mechanically specific, prioritize accuracy over decoration.
+
+AUDIO FILE: ${document.getElementById('audio').files[0]?.name||'None attached'}.
+SUBTITLE FILE: ${document.getElementById('captions').files[0]?.name||'None attached'}.
+Create the animation now. Explain any browser limitations honestly and provide the complete implementation.`;
+}
+document.getElementById('generateBtn').onclick=()=>{document.getElementById('prompt').textContent=makePrompt();};
+document.getElementById('copyBtn').onclick=async()=>{const p=document.getElementById('prompt').textContent;if(p==='Your scene-generation prompt will appear here.')document.getElementById('prompt').textContent=makePrompt();try{await navigator.clipboard.writeText(document.getElementById('prompt').textContent);document.getElementById('status').textContent='Prompt copied to clipboard.';}catch{document.getElementById('status').textContent='Select and copy the prompt manually.';}};
+document.getElementById('recordBtn').onclick=async()=>{
+ const status=document.getElementById('status'),bar=document.getElementById('bar'),btn=document.getElementById('recordBtn');
+ if(!window.MediaRecorder){status.textContent='This browser does not support MediaRecorder.';return;}
+ const stream=renderer3d.domElement.captureStream(Number(document.getElementById('fps').value));
+ const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'];
+ const mime=types.find(t=>MediaRecorder.isTypeSupported(t))||'';
+ if(!mime){status.textContent='No supported browser video encoder found.';return;}
+ const chunks=[];let recorder;
+ try{recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:Math.round(5_000_000*Number(document.getElementById('quality').value))});}
+ catch(e){status.textContent='Could not start recording: '+e.message;return;}
+ btn.disabled=true;status.textContent='Rendering live 3D scene… keep this tab open.';bar.style.width='0%';
+ recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+ recorder.onstop=()=>{
+  const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  const isMp4=mime.includes('mp4');a.href=url;a.download='3d-explainer.'+(isMp4?'mp4':'webm');a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+  status.textContent=isMp4?'MP4 downloaded.':'WebM downloaded. This browser does not expose native MP4 recording; a real MP4 conversion module is the next build step.';
+  bar.style.width='100%';btn.disabled=false;stream.getTracks().forEach(t=>t.stop());
+ };
+ recorder.start(250);const seconds=parseInt(document.getElementById('duration').value,10);
+ const start=performance.now();const tick=()=>{const pct=Math.min(100,(performance.now()-start)/(seconds*1000)*100);bar.style.width=pct+'%';if(pct>=100)recorder.stop();else requestAnimationFrame(tick);};tick();
+};
+</script>
+</body>
+</html>
